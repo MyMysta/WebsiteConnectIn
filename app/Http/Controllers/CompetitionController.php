@@ -35,19 +35,15 @@ class CompetitionController extends Controller
 
         $posterPath = $request->file('poster')->store('posters', 'public');
 
-        // Mengambil status is_pro user
-        $user = Auth::user();
-
-        // Hanya jika user Pro dan mencentang checkbox, maka is_featured jadi true
-        $isFeatured = ($user->is_pro && $request->has('is_featured')) ? true : false;
-
+        // Logika sederhana: Hanya user tertentu atau kondisi tertentu yang bisa set is_featured
+        // Di sini kita set default false, nanti bisa ditambah kondisi if(Auth::user()->is_pro)
         DB::table('competitions')->insert([
             'user_id'    => Auth::id(),
             'nama_lomba' => $request->nama_lomba,
             'deskripsi'  => $request->deskripsi,
             'poster'     => $posterPath,
             'link'       => $request->link,
-            'is_featured'=> $isFeatured, 
+            'is_featured'=> false, 
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -85,11 +81,6 @@ class CompetitionController extends Controller
         if ($request->hasFile('poster')) {
             Storage::disk('public')->delete($lomba->poster);
             $data['poster'] = $request->file('poster')->store('posters', 'public');
-        }
-
-        // Opsional: Jika ingin mengizinkan edit status featured di halaman edit juga
-        if (Auth::user()->is_pro) {
-            $data['is_featured'] = $request->has('is_featured') ? true : false;
         }
 
         DB::table('competitions')->where('id', $id)->update($data);

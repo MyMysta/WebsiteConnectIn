@@ -40,6 +40,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/edit-lomba/{id}', [CompetitionController::class, 'edit']);
     Route::post('/update-lomba/{id}', [CompetitionController::class, 'update']);
     Route::post('/delete-lomba/{id}', [CompetitionController::class, 'destroy']);
+    
+    // Rute Toggle Lomba Utama (BARU DITAMBAHKAN)
+    Route::post('/toggle-featured/{id}', [CompetitionController::class, 'toggleFeatured'])->name('toggle.featured');
 
     // --- FITUR PROFIL ---
     Route::get('/profile', function () {

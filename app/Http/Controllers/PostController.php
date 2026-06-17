@@ -13,18 +13,18 @@ class PostController extends Controller
         $search = $request->input('search');
         $category = $request->input('category');
 
-        // Menambahkan users.fakultas dan users.prodi ke dalam select query
+        // Menambahkan users.angkatan ke dalam select query
         $query = DB::table('posts')
             ->join('users', 'posts.user_id', '=', 'users.id')
             ->select(
                 'posts.*', 
                 'users.name as author_name', 
                 'users.fakultas', 
-                'users.prodi'
+                'users.prodi',
+                'users.angkatan' 
             )
             ->latest('posts.created_at');
 
-        // Logic Pencarian
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->where('posts.judul', 'like', "%{$search}%")
@@ -32,7 +32,6 @@ class PostController extends Controller
             });
         }
 
-        // Logic Filter Kategori
         if ($category && $category !== 'Semua') {
             $query->where('posts.kategori', $category);
         }
@@ -54,6 +53,7 @@ class PostController extends Controller
             'deskripsi'  => 'required',
             'kategori'   => 'required',
             'skill_tags' => 'required',
+            'link'       => 'nullable|url',
         ]);
 
         DB::table('posts')->insert([
@@ -62,6 +62,7 @@ class PostController extends Controller
             'judul'      => $request->judul,
             'deskripsi'  => $request->deskripsi,
             'skill_tags' => $request->skill_tags,
+            'link'       => $request->link,
             'created_at' => now(),
             'updated_at' => now(),
         ]);
@@ -88,6 +89,7 @@ class PostController extends Controller
             'deskripsi'  => 'required',
             'kategori'   => 'required',
             'skill_tags' => 'required',
+            'link'       => 'nullable|url',
         ]);
 
         DB::table('posts')->where('id', $request->id)->update([
@@ -95,6 +97,7 @@ class PostController extends Controller
             'deskripsi'  => $request->deskripsi,
             'kategori'   => $request->kategori,
             'skill_tags' => $request->skill_tags,
+            'link'       => $request->link,
             'updated_at' => now(),
         ]);
 

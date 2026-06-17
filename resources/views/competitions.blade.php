@@ -16,28 +16,33 @@
                 <a href="{{ url('competitions') }}" class="text-sm font-bold text-[#4A90D9]">Lomba</a>
                 <div class="flex items-center gap-4 border-l pl-8 border-slate-100">
                     @auth
-                        @if(auth()->user()->foto_profil)
-                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" class="w-10 h-10 rounded-full object-cover border border-slate-200">
-                        @else
-                            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">
-                                {{ substr(auth()->user()->name, 0, 1) }}
-                            </div>
-                        @endif
+                        <div class="relative inline-block">
+                            @if(auth()->user()->foto_profil)
+                                <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" class="w-10 h-10 rounded-full object-cover border border-slate-200">
+                            @else
+                                <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">
+                                    {{ substr(auth()->user()->name, 0, 1) }}
+                                </div>
+                            @endif
+
+                            @if(auth()->user()->is_pro) 
+                                <div class="absolute -top-1 -right-1 bg-yellow-400 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                    </svg>
+                                </div>
+                            @endif
+                        </div>
                         
                         <div class="flex flex-col items-end">
                             <span class="text-xs font-bold text-slate-700 uppercase">Halo, {{ auth()->user()->name }}</span>
-                            
                             <div class="flex gap-2">
-                                {{-- Tombol Upgrade Pro --}}
                                 @if(!auth()->user()->is_pro)
                                     <form action="{{ route('upgrade.pro') }}" method="POST">
                                         @csrf
                                         <button type="submit" class="text-[10px] font-bold text-yellow-500 hover:text-yellow-700 underline">UPGRADE PRO</button>
                                     </form>
-                                @else
-                                    <span class="text-[10px] font-bold text-yellow-600 bg-yellow-50 px-1 rounded">PRO MEMBER</span>
                                 @endif
-
                                 <form action="{{ route('logout') }}" method="POST">
                                     @csrf
                                     <button type="submit" class="text-[10px] font-bold text-red-500 hover:text-red-700 underline">LOGOUT</button>
@@ -76,12 +81,21 @@
                     @endif
 
                     @if(auth()->check() && $lomba->user_id == auth()->id())
-                        <div class="absolute top-4 right-4 flex gap-2 z-10">
-                            <a href="{{ url('edit-lomba/'.$lomba->id) }}" class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-blue-100">EDIT</a>
-                            <form action="{{ url('delete-lomba/'.$lomba->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus lomba ini?')">
+                        <div class="absolute top-4 right-4 flex flex-col gap-2 z-10">
+                            <form action="{{ route('toggle.featured', $lomba->id) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-red-100">HAPUS</button>
+                                <button type="submit" class="{{ $lomba->is_featured ? 'bg-orange-50 text-orange-600' : 'bg-yellow-50 text-yellow-600' }} px-3 py-1 rounded-lg text-[10px] font-bold hover:opacity-80">
+                                    {{ $lomba->is_featured ? 'BATAL UTAMA' : 'JADIKAN UTAMA' }}
+                                </button>
                             </form>
+
+                            <div class="flex gap-2">
+                                <a href="{{ url('edit-lomba/'.$lomba->id) }}" class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-blue-100">EDIT</a>
+                                <form action="{{ url('delete-lomba/'.$lomba->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus lomba ini?')">
+                                    @csrf
+                                    <button type="submit" class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-red-100">HAPUS</button>
+                                </form>
+                            </div>
                         </div>
                     @endif
 
@@ -93,7 +107,19 @@
                     
                     <h3 class="text-lg font-bold text-slate-900 mb-2">{{ $lomba->nama_lomba }}</h3>
                     <p class="text-slate-600 text-sm mb-4 line-clamp-3">{{ $lomba->deskripsi }}</p>
-                    <a href="{{ $lomba->link }}" target="_blank" class="text-xs font-bold text-[#4A90D9] underline">Lihat Detail/Daftar</a>
+
+                    @if($lomba->user)
+                        <div class="mt-4 pt-4 border-t border-slate-100">
+                            <p class="text-xs text-slate-500 font-bold uppercase">OLEH: {{ strtoupper($lomba->user->name) }}</p>
+                            <p class="text-xs text-slate-600 font-medium">
+                                {{ $lomba->user->fakultas }} | {{ $lomba->user->prodi }} | Angkatan {{ $lomba->user->angkatan }}
+                            </p>
+                        </div>
+                    @endif
+
+                    <div class="mt-4">
+                        <a href="{{ $lomba->link }}" target="_blank" class="text-xs font-bold text-[#4A90D9] underline">Lihat Detail/Daftar</a>
+                    </div>
                 </div>
             @empty
                 <div class="col-span-full py-20 text-center text-slate-400 font-bold">Belum ada info lomba saat ini.</div>

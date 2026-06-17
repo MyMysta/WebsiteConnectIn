@@ -22,8 +22,8 @@
             
             <div class="mb-4">
                 <label class="block text-gray-700 text-sm font-semibold mb-2">Nama Lengkap</label>
-                {{-- Diubah dari name="name" menjadi name="nama" --}}
-                <input type="text" name="nama" value="{{ old('nama') }}" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                {{-- PERUBAHAN: name diubah menjadi "name" agar sesuai dengan database --}}
+                <input type="text" name="name" value="{{ old('name') }}" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
             </div>
             
             <div class="mb-4">

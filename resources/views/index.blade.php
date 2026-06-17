@@ -17,15 +17,26 @@
                 <a href="{{ url('competitions') }}" class="text-sm font-bold text-[#1A2E42] hover:text-[#4A90D9]">Lomba</a>
                 <div class="flex items-center gap-4 border-l pl-8 border-slate-100">
                     @auth
-                        @if(auth()->user()->foto_profil)
-                            <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" 
-                                 alt="Foto Profil" 
-                                 class="w-10 h-10 rounded-full object-cover border border-slate-200">
-                        @else
-                            <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">
-                                {{ substr(auth()->user()->name, 0, 1) }}
-                            </div>
-                        @endif
+                        <div class="relative inline-block">
+                            @if(auth()->user()->foto_profil)
+                                <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" 
+                                     alt="Foto Profil" 
+                                     class="w-10 h-10 rounded-full object-cover border border-slate-200">
+                            @else
+                                <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">
+                                    {{ substr(auth()->user()->name, 0, 1) }}
+                                </div>
+                            @endif
+
+                            {{-- Ganti 'is_pro' sesuai dengan nama kolom di database Anda --}}
+                            @if(auth()->user()->is_pro) 
+                                <div class="absolute -top-1 -right-1 bg-yellow-400 text-white rounded-full p-0.5 border-2 border-white">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                    </svg>
+                                </div>
+                            @endif
+                        </div>
 
                         <a href="{{ route('profile.edit') }}" class="text-xs font-bold text-[#4A90D9] underline">Edit Profil</a>
                         <span class="text-xs font-bold text-slate-700 uppercase">Halo, {{ auth()->user()->name }}</span>
@@ -103,12 +114,21 @@
                     
                     <h3 class="text-lg font-bold text-slate-900 mb-2">{{ $post->judul }}</h3>
                     <p class="text-slate-600 text-sm mb-4 line-clamp-3">{{ $post->deskripsi }}</p>
+
+                    @if(!empty($post->link))
+                        <div class="mb-4">
+                            <a href="{{ $post->link }}" target="_blank" class="text-xs font-bold text-[#4A90D9] hover:underline flex items-center gap-1">
+                                🔗 Kunjungi Link
+                            </a>
+                        </div>
+                    @endif
                     
                     <div class="pt-4 border-t border-slate-50">
                         <span class="text-[10px] font-bold text-slate-400 uppercase block">Oleh: {{ $post->author_name }}</span>
                         <span class="text-[10px] font-bold text-slate-500 block">
                             {{ !empty($post->fakultas) ? $post->fakultas : 'Fakultas tidak diatur' }} | 
-                            {{ !empty($post->prodi) ? $post->prodi : 'Prodi tidak diatur' }}
+                            {{ !empty($post->prodi) ? $post->prodi : 'Prodi tidak diatur' }} |
+                            Angkatan {{ !empty($post->angkatan) ? $post->angkatan : '-' }}
                         </span>
                         <div class="text-[10px] font-bold text-[#4A90D9] mt-2">{{ $post->skill_tags }}</div>
                     </div>

@@ -8,124 +8,108 @@
 </head>
 <body class="bg-[#F0F7FF]">
 
-    <nav class="bg-white px-6 py-4 shadow-sm border-b border-slate-100 sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto flex justify-between items-center">
-            <h2 class="font-black text-2xl tracking-tighter text-[#4A90D9]">CONNECT.IN</h2>
-            <div class="relative flex items-center gap-8">
-                <a href="{{ url('/') }}" class="text-sm font-bold text-[#1A2E42] hover:text-[#4A90D9]">Cari Partner</a>
-                <a href="{{ url('competitions') }}" class="text-sm font-bold text-[#4A90D9]">Lomba</a>
-                <div class="flex items-center gap-4 border-l pl-8 border-slate-100">
+    <nav class="bg-white px-4 md:px-6 py-4 shadow-sm border-b border-slate-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-4">
+            <h2 class="font-black text-xl md:text-2xl tracking-tighter text-[#4A90D9]">CONNECT.IN</h2>
+            
+            <div class="flex items-center gap-4 md:gap-8">
+                <a href="{{ url('/') }}" class="text-xs md:text-sm font-bold text-[#1A2E42] hover:text-[#4A90D9]">Cari Partner</a>
+                <a href="{{ url('competitions') }}" class="text-xs md:text-sm font-bold text-[#4A90D9]">Lomba</a>
+                <!-- TOMBOL STATS DITAMBAHKAN DI BAWAH INI -->
+                <a href="{{ route('stats.index') }}" class="text-xs md:text-sm font-bold text-[#1A2E42] hover:text-[#4A90D9]">Stats</a>
+                
+                <div class="flex items-center gap-3 md:gap-4 border-l pl-4 md:pl-8 border-slate-100">
                     @auth
-                        <div class="relative inline-block">
-                            @if(auth()->user()->foto_profil)
-                                <img src="{{ asset('storage/' . auth()->user()->foto_profil) }}" class="w-10 h-10 rounded-full object-cover border border-slate-200">
-                            @else
-                                <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-xs font-bold text-slate-500">
-                                    {{ substr(auth()->user()->name, 0, 1) }}
-                                </div>
-                            @endif
-
-                            @if(auth()->user()->is_pro) 
-                                <div class="absolute -top-1 -right-1 bg-yellow-400 text-white rounded-full p-0.5 border-2 border-white shadow-sm">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                                    </svg>
-                                </div>
-                            @endif
-                        </div>
+                        <img src="{{ auth()->user()->foto_profil ? asset('storage/' . auth()->user()->foto_profil) : 'https://ui-avatars.com/api/?name='.auth()->user()->name }}" class="w-10 h-10 rounded-full object-cover border border-slate-200">
                         
-                        <div class="flex flex-col items-end">
-                            <span class="text-xs font-bold text-slate-700 uppercase">Halo, {{ auth()->user()->name }}</span>
-                            <div class="flex gap-2">
-                                @if(!auth()->user()->is_pro)
-                                    <form action="{{ route('upgrade.pro') }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="text-[10px] font-bold text-yellow-500 hover:text-yellow-700 underline">UPGRADE PRO</button>
-                                    </form>
+                        <div class="hidden md:flex flex-col">
+                            <div class="flex items-center gap-1">
+                                <span class="text-xs font-bold text-slate-800 uppercase">{{ auth()->user()->name }}</span>
+                                @if(auth()->user()->is_pro)
+                                    <span class="text-yellow-400" title="Pro Member">
+                                        <svg class="w-3 h-3 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                                    </span>
                                 @endif
-                                <form action="{{ route('logout') }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="text-[10px] font-bold text-red-500 hover:text-red-700 underline">LOGOUT</button>
-                                </form>
                             </div>
+                            <a href="{{ route('profile.edit') }}" class="text-[10px] font-bold text-[#4A90D9] underline">Edit Profil</a>
                         </div>
+
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="px-4 py-2 bg-red-50 text-red-500 rounded-xl font-bold text-xs hover:bg-red-500 hover:text-white transition-all">Logout</button>
+                        </form>
                     @endauth
                 </div>
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto px-6 py-10">
+    <div class="max-w-7xl mx-auto px-4 md:px-6 py-8">
         @if (session('success'))
             <div class="mb-6 p-4 rounded-xl bg-green-100 text-green-700 font-bold border border-green-200">{{ session('success') }}</div>
         @endif
 
-        <div class="flex justify-between items-end mb-10">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
             <div>
-                <h1 class="text-4xl font-black text-slate-900 mb-2">Daftar Lomba</h1>
-                <p class="text-slate-500 font-medium">Informasi kompetisi terbaru dan pendaftaran.</p>
+                <h1 class="text-2xl md:text-4xl font-black text-slate-900 mb-2">Daftar Lomba</h1>
+                <p class="text-sm text-slate-500 font-medium">Informasi kompetisi terbaru dan pendaftaran.</p>
             </div>
-            <a href="{{ url('tambah-lomba') }}" class="px-6 py-3 bg-[#4A90D9] text-white rounded-xl font-bold hover:bg-[#357ABD] transition-all">
+            <a href="{{ url('tambah-lomba') }}" class="w-full md:w-auto px-6 py-3 bg-[#4A90D9] text-white rounded-xl font-bold hover:bg-[#357ABD] transition-all flex items-center justify-center gap-2">
                 Posting Lomba Baru
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             @forelse($competitions as $lomba)
-                <div class="bg-white p-6 rounded-2xl shadow-sm border {{ $lomba->is_featured ? 'border-2 border-yellow-400' : 'border-slate-100' }} hover:shadow-md transition-shadow relative">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border {{ $lomba->is_featured ? 'border-2 border-yellow-400' : 'border-slate-100' }} flex flex-col hover:shadow-md transition-shadow relative">
                     
                     @if($lomba->is_featured)
-                        <div class="absolute top-4 left-4 bg-yellow-400 text-white text-[9px] font-black px-2 py-1 rounded-full uppercase z-10">
-                            Lomba Utama
-                        </div>
+                        <div class="absolute top-4 left-4 bg-yellow-400 text-white text-[9px] font-black px-2 py-1 rounded-full uppercase z-10">Lomba Utama</div>
                     @endif
 
                     @if(auth()->check() && $lomba->user_id == auth()->id())
                         <div class="absolute top-4 right-4 flex flex-col gap-2 z-10">
                             <form action="{{ route('toggle.featured', $lomba->id) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="{{ $lomba->is_featured ? 'bg-orange-50 text-orange-600' : 'bg-yellow-50 text-yellow-600' }} px-3 py-1 rounded-lg text-[10px] font-bold hover:opacity-80">
+                                <button type="submit" class="{{ $lomba->is_featured ? 'bg-orange-50 text-orange-600' : 'bg-yellow-50 text-yellow-600' }} px-2 py-1 rounded-lg text-[9px] font-bold hover:opacity-80">
                                     {{ $lomba->is_featured ? 'BATAL UTAMA' : 'JADIKAN UTAMA' }}
                                 </button>
                             </form>
-
-                            <div class="flex gap-2">
-                                <a href="{{ url('edit-lomba/'.$lomba->id) }}" class="bg-blue-50 text-blue-600 px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-blue-100">EDIT</a>
-                                <form action="{{ url('delete-lomba/'.$lomba->id) }}" method="POST" onsubmit="return confirm('Yakin ingin menghapus lomba ini?')">
+                            <div class="flex gap-1">
+                                <a href="{{ url('edit-lomba/'.$lomba->id) }}" class="bg-blue-50 text-blue-600 px-2 py-1 rounded-lg text-[9px] font-bold">EDIT</a>
+                                <form action="{{ url('delete-lomba/'.$lomba->id) }}" method="POST" onsubmit="return confirm('Hapus?')">
                                     @csrf
-                                    <button type="submit" class="bg-red-50 text-red-600 px-3 py-1 rounded-lg text-[10px] font-bold hover:bg-red-100">HAPUS</button>
+                                    <button type="submit" class="bg-red-50 text-red-600 px-2 py-1 rounded-lg text-[9px] font-bold">HAPUS</button>
                                 </form>
                             </div>
                         </div>
                     @endif
 
-                    @if($lomba->poster)
-                        <img src="{{ asset('storage/' . $lomba->poster) }}" alt="Poster Lomba" class="w-full h-48 object-cover rounded-xl mb-4">
-                    @else
-                        <div class="w-full h-48 bg-slate-100 rounded-xl mb-4 flex items-center justify-center text-slate-400">Tidak ada poster</div>
-                    @endif
+                    <div class="mb-4">
+                        @if($lomba->poster)
+                            <img src="{{ asset('storage/' . $lomba->poster) }}" class="w-full h-40 object-cover rounded-xl" alt="Lomba">
+                        @else
+                            <div class="w-full h-40 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400 text-[10px]">No Poster</div>
+                        @endif
+                    </div>
                     
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">{{ $lomba->nama_lomba }}</h3>
-                    <p class="text-slate-600 text-sm mb-4 line-clamp-3">{{ $lomba->deskripsi }}</p>
+                    <h3 class="text-base font-bold text-slate-900 mb-2">{{ $lomba->nama_lomba }}</h3>
+                    <p class="text-slate-600 text-xs mb-4 flex-grow line-clamp-3">{{ $lomba->deskripsi }}</p>
 
-                    @if($lomba->user)
-                        <div class="mt-4 pt-4 border-t border-slate-100">
-                            <p class="text-xs text-slate-500 font-bold uppercase">OLEH: {{ strtoupper($lomba->user->name) }}</p>
-                            <p class="text-xs text-slate-600 font-medium">
-                                {{ $lomba->user->fakultas }} | {{ $lomba->user->prodi }} | Angkatan {{ $lomba->user->angkatan }}
-                            </p>
-                        </div>
-                    @endif
-
-                    <div class="mt-4">
-                        <a href="{{ $lomba->link }}" target="_blank" class="text-xs font-bold text-[#4A90D9] underline">Lihat Detail/Daftar</a>
+                    <div class="pt-4 border-t border-slate-50 mt-auto">
+                        @if($lomba->user)
+                            <p class="text-[9px] font-bold text-slate-400 uppercase">OLEH: {{ strtoupper($lomba->user->name) }}</p>
+                            <p class="text-[9px] font-medium text-slate-500 mb-2 truncate">{{ $lomba->user->fakultas }} | {{ $lomba->user->prodi }}</p>
+                        @endif
+                        <a href="{{ $lomba->link }}" target="_blank" class="block w-full text-center py-2 bg-slate-50 text-slate-600 rounded-lg font-bold text-[10px] hover:bg-[#4A90D9] hover:text-white transition-all">
+                            Lihat Detail/Daftar
+                        </a>
                     </div>
                 </div>
             @empty
-                <div class="col-span-full py-20 text-center text-slate-400 font-bold">Belum ada info lomba saat ini.</div>
+                <div class="col-span-full py-20 text-center text-slate-400 font-bold">Belum ada lomba yang tersedia.</div>
             @endforelse
         </div>
     </div>
-
 </body>
 </html>

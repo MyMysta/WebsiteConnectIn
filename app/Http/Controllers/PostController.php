@@ -13,7 +13,6 @@ class PostController extends Controller
         $search = $request->input('search');
         $category = $request->input('category');
 
-        // Menambahkan users.angkatan ke dalam select query
         $query = DB::table('posts')
             ->join('users', 'posts.user_id', '=', 'users.id')
             ->select(
@@ -25,6 +24,7 @@ class PostController extends Controller
             )
             ->latest('posts.created_at');
 
+        // searchbar
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->where('posts.judul', 'like', "%{$search}%")
@@ -32,13 +32,15 @@ class PostController extends Controller
             });
         }
 
+        // Filter
         if ($category && $category !== 'Semua') {
             $query->where('posts.kategori', $category);
         }
 
         $posts = $query->get();
 
-        return view('index', compact('posts', 'search'));
+        // rute ke view
+        return view('index', compact('posts', 'search', 'category'));
     }
 
     public function create()

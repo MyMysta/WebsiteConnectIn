@@ -22,7 +22,15 @@
 
         <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
             @csrf
+            @method('PUT') 
             
+            <div class="mb-6">
+                <label class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap</label>
+                <input type="text" name="name" value="{{ old('name', $user->name) }}" 
+                       class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-[#4A90D9] outline-none" 
+                       placeholder="Masukkan nama lengkap Anda" required>
+            </div>
+
             <div class="mb-6">
                 <label class="block text-sm font-bold text-slate-700 mb-2">Foto Profil</label>
                 <input type="file" name="foto_profil" class="w-full px-4 py-2 rounded-xl border border-slate-200 outline-none">
@@ -65,11 +73,30 @@
                 <button type="submit" class="flex-1 px-6 py-3 bg-[#4A90D9] text-white rounded-xl font-bold hover:bg-[#357ABD] transition-all">
                     Simpan Perubahan
                 </button>
-                <a href="{{ url('/') }}" class="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-all">
+                
+                <button type="button" onclick="history.back()" class="px-6 py-3 bg-slate-100 text-slate-600 rounded-xl font-bold hover:bg-slate-200 transition-all">
                     Kembali
-                </a>
+                </button>
             </div>
         </form>
+
+        <div class="mt-8 p-6 bg-white border border-slate-100 rounded-2xl shadow-sm">
+            @if(auth()->user()->is_pro)
+                <div class="flex items-center gap-3 p-4 bg-green-50 rounded-xl border border-green-200">
+                    <span class="text-xl">⭐</span>
+                    <p class="font-bold text-green-700">Status Anda: Akun Pro Member</p>
+                </div>
+            @else
+                <h3 class="font-bold text-slate-800 text-lg mb-2">Upgrade ke Akun Pro ⭐</h3>
+                <p class="text-sm text-slate-500 mb-4">Dapatkan akses ke fitur eksklusif dan prioritaskan postingan Anda!</p>
+                <form action="{{ route('upgrade.pro') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="w-full px-6 py-3 bg-yellow-400 text-white rounded-xl font-bold hover:bg-yellow-500 transition-all">
+                        Aktifkan Sekarang
+                    </button>
+                </form>
+            @endif
+        </div>
     </div>
 
 </body>

@@ -5,13 +5,19 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Storage; // Penting untuk menangani file
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
     // Menampilkan halaman edit profil
     public function edit()
     {
+        // Hindari menyimpan URL edit profil itu sendiri ke session
+        $previousUrl = url()->previous();
+        if (!str_contains($previousUrl, 'profile/edit')) {
+            session(['url_sebelumnya' => $previousUrl]);
+        }
+        
         $user = Auth::user();
         return view('edit_profil', compact('user'));
     }
@@ -19,8 +25,8 @@ class ProfileController extends Controller
     // Memproses update data profil
     public function update(Request $request)
     {
-        // Validasi input termasuk field baru
         $request->validate([
+            'name'        => 'required|string|max:255',
             'fakultas'    => 'required|string|max:255',
             'prodi'       => 'required|string|max:255',
             'angkatan'    => 'required|string|max:4',
@@ -28,8 +34,8 @@ class ProfileController extends Controller
             'foto_profil' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         ]);
 
-        // Siapkan data yang akan diupdate
         $data = [
+            'name'       => $request->name,
             'fakultas'   => $request->fakultas,
             'prodi'      => $request->prodi,
             'angkatan'   => $request->angkatan,
@@ -37,29 +43,28 @@ class ProfileController extends Controller
             'updated_at' => now(),
         ];
 
-        // Jika user mengunggah foto baru
         if ($request->hasFile('foto_profil')) {
-            // Hapus foto lama jika ada
             if (Auth::user()->foto_profil) {
                 Storage::disk('public')->delete(Auth::user()->foto_profil);
             }
-            // Simpan foto baru ke folder 'profile_photos' di dalam storage/app/public
             $path = $request->file('foto_profil')->store('profile_photos', 'public');
             $data['foto_profil'] = $path;
         }
 
-        // Jalankan update
         DB::table('users')
             ->where('id', Auth::id())
             ->update($data);
 
-        return redirect()->route('profile.edit')->with('success', 'Profil berhasil diperbarui!');
+        // LOGIKA REDIRECT YANG DIPERBAIKI:
+        // Jika ada session url_sebelumnya, gunakan itu. Jika tidak, kembali ke home.
+        $tujuan = session()->pull('url_sebelumnya', route('home'));
+
+        return redirect($tujuan)->with('success', 'Profil berhasil diperbarui!');
     }
 
-    // Fungsi Baru: Upgrade ke Akun Pro
+    // Fungsi Upgrade ke Akun Pro
     public function upgradePro()
     {
-        // Update kolom is_pro menjadi true
         DB::table('users')
             ->where('id', Auth::id())
             ->update([

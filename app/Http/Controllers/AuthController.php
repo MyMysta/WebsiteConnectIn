@@ -23,7 +23,10 @@ class AuthController extends Controller
 
         if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
-            return redirect()->intended('/');
+            
+            // MENGUBAH ALUR: Jika Anda ingin selalu ke halaman utama ('/'), 
+            // gunakan redirect('/') bukan redirect()->intended('/')
+            return redirect('/'); 
         }
 
         return back()->withErrors([
@@ -38,7 +41,6 @@ class AuthController extends Controller
 
     public function register(Request $request)
     {
-        // Menggunakan 'name' agar sesuai dengan standar tabel users
         $request->validate([
             'name'     => ['required', 'string', 'max:255'],
             'email'    => ['required', 'string', 'email', 'max:255', 'unique:users'],
